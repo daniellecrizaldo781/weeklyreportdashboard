@@ -22,6 +22,43 @@ var si = 0;
 function cur(){ return weeks[sel] || null; }
 function prevWeek(){ return weeks[sel] && weeks[sel].prev ? weeks[weeks[sel].prev] : null; }
 
+/* ---------- week-over-week change note (pop-out) ---------- */
+function wkPct(d, base){ if(base==null||base===0) return d==null?'':( '('+num(Math.abs(d))+')' ); return '('+ (d>=0?'+':'')+ (d/base*100).toFixed(0) +'%)'; }
+function wkDelta(cur, prev, fmt){
+  if(cur==null&&prev==null) return '';
+  if(prev==null) return '<b>'+fmt(cur)+'</b>';
+  var d = (cur||0)-(prev||0);
+  return '<b>'+fmt(cur)+'</b> <span class="wkd '+(d>0?'up':(d<0?'down':'flat'))+'">'+(d>0?'▲':'')+(d<0?'▼':'')+' '+fmt(Math.abs(d))+' '+wkPct(d, prev)+'</span>';
+}
+function weekNote(w){
+  var c = w.call && w.call.combined;
+  var pwk = w.prev && weeks[w.prev] ? weeks[w.prev] : null;
+  var pc = pwk && pwk.call ? pwk.call.combined : null;
+  if(!c) return '';
+  var parts = [];
+  if(c.total!=null && pc && pc.total!=null){
+    parts.push('Answered '+wkDelta(c.answered, pc.answered, num)+' of '+num(c.total)+' calls');
+  } else if(c.answered!=null){
+    parts.push('Answered '+num(c.answered)+' calls this week');
+  }
+  var bd = w.call && w.call.breakdown;
+  var pbd = pwk && pwk.call ? pwk.call.breakdown : null;
+  var tix = bd?bd.totalTickets:null, ptix = pbd?pbd.totalTickets:null;
+  if(tix!=null){
+    parts.push((ptix!=null?'Tickets '+wkDelta(tix,ptix,num):'Tickets '+num(tix)));
+  }
+  var rf = bd?bd.refundAmount:null, prf = pbd?pbd.refundAmount:null;
+  if(rf!=null){
+    parts.push((prf!=null?'Refunds '+wkDelta(rf,prf,money):'Refunds '+money(rf)));
+  }
+  var top = (bd&&bd.topDriversBySub&&bd.topDriversBySub[0]);
+  if(top){
+    parts.push('Top driver: <b>'+esc(top.k)+'</b> ('+num(top.count)+')');
+  }
+  return '<div class="wknote"><span class="wknote-ic">&#128172;</span><div>'+parts.join(' &middot; ')+'</div></div>';
+}
+
+
 /* ---------- formatters ---------- */
 function num(x){ return (x==null?0:x).toLocaleString(); }
 function money(x){ x=x||0; return (x<0?'-':'') + '$' + Math.abs(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
@@ -352,7 +389,7 @@ function s2(){
   }
   function weekBlock(w){
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span>'+
-      '<b>'+esc(w.label)+'</b></div><div class="cols ivr">'+ivrBlock('OHA',w)+ivrBlock('NON-OHA',w)+'</div></div>';
+      '<b>'+esc(w.label)+'</b></div>'+weekNote(w)+'<div class="cols ivr">'+ivrBlock('OHA',w)+ivrBlock('NON-OHA',w)+'</div></div>';
   }
   var curW = cur(), prevW = prevWeek();
   var body = '<div class="two-week-scroll">'+weekBlock(curW)+(prevW?weekBlock(prevW):'')+'</div>';
@@ -372,6 +409,7 @@ function s3(){
       kpi('Non-OHA', num(nonoha.tickets||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      weekNote(w)+
       krow+'<h4>Top 5 Call Drivers <span class="small">(all branches · by subcategory)</span></h4>'+
       '<div class="col" style="flex:1">'+bars(topDrivers,'#E8578E',num)+'</div></div>';
   }
@@ -422,6 +460,7 @@ function s4(){
       kpi('Total Refund', money(bd.refundAmount||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      weekNote(w)+
       krow+'<div class="cols">'+
       '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
       '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
