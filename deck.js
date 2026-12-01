@@ -393,7 +393,7 @@ function s2(){
   }
   var curW = cur(), prevW = prevWeek();
   var body = '<div class="two-week-scroll">'+weekBlock(curW)+(prevW?weekBlock(prevW):'')+'</div>';
-  return slide(2,'IVR Branch Performance — 2-Week Overview','Answered vs abandoned by IVR branch (current on top, previous below)',
+  return slide(2,'IVR Branch Performance — 2-Week Overview','Answered vs abandoned by IVR branch (current left, previous right)',
     '<div style="display:flex;flex-direction:column;gap:10px;min-height:0;flex:1">'+body+'</div>');
 }
 
@@ -422,10 +422,10 @@ function s3(){
       return '<option value="'+esc(cat)+'">'+esc(cat.replace(/_/g,' '))+'</option>';
     }).join('')+'</select></div>';
   var panel = '<div class="cat-panel" id="catDrvPanel"><div class="small" style="padding:12px">Select a call driver to see its top subcategories.</div></div>';
-  var body = '<div class="two-week-scroll">'+drvBlock(curW)+(prevW?drvBlock(prevW):'')+
-    '<div class="wkblock"><div class="wklabel"><span class="wkdot wkcur"></span><b>📂 Per-Branch Top Call Drivers</b></div>'+dd+panel+'</div></div>';
-  return slide(3,'Call Breakdown — 2-Week Overview','Top call drivers per week (current on top, previous below)',
-    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
+  var body = '<div class="two-week-scroll">'+drvBlock(curW)+(prevW?drvBlock(prevW):'')+'</div>'+
+    '<div class="wkblock" style="flex:none"><div class="wklabel"><span class="wkdot wkcur"></span><b>📂 Per-Branch Top Call Drivers</b></div>'+dd+panel+'</div>';
+  return slide(3,'Call Breakdown — 2-Week Overview','Top call drivers side-by-side (current left, previous right)',
+    '<div style="display:flex;flex-direction:column;gap:12px;min-height:0;flex:1">'+body+'</div>');
 }
 function __renderCatDrivers(cat){
   var panel = document.getElementById('catDrvPanel');
@@ -469,7 +469,7 @@ function s4(){
   }
   var curW = cur(), prevW = prevWeek();
   var body = '<div class="two-week-scroll">'+refBlock(curW)+(prevW?refBlock(prevW):'')+'</div>';
-  return slide(4,'Refund Overview — 2-Week Overview','Refund tickets, amounts & top reasons per channel (current on top, previous below)',
+  return slide(4,'Refund Overview — 2-Week Overview','Refund tickets, amounts & top reasons per channel (current left, previous right)',
     '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 

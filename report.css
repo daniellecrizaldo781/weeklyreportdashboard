@@ -288,8 +288,8 @@ tr td:first-child{font-weight:700;}
 .wkblock .wkhead{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
 .wkblock .small{color:var(--muted);}
 .wkblock .bars,.wkblock .combo{flex:1; min-height:0;}
-.two-week-scroll{overflow:hidden; min-height:0; height:100%; flex:1; display:flex; flex-direction:column; justify-content:space-between;}
-.wkblock{border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; background:#fff; margin-bottom:0; flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;}
+.two-week-scroll{overflow:hidden; min-height:0; height:100%; flex:1; display:flex; flex-direction:row; align-items:stretch; gap:14px;}
+.wkblock{border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff; margin-bottom:0; flex:1; min-width:0; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;}
 .wkblock .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; flex:none;}
 .wkblock .kpi{padding:8px 12px; border-radius:12px;}
 .wkblock .kpi .lbl{font-size:11px;}
@@ -314,8 +314,8 @@ tr td:first-child{font-weight:700;}
 .wkblock table{font-size:13px;}
 .wkblock th{font-size:10.5px; padding:5px 8px;}
 .wkblock td{padding:5px 8px;}
-.wkblock .cols{min-height:0; flex:1; display:flex;}
-.wkblock .col{min-height:0; flex:1; display:flex; flex-direction:column;}
+.wkblock .cols{min-height:0; flex:1; display:flex; flex-direction:column; gap:10px;}
+.wkblock .col{min-height:0; display:flex; flex-direction:column;}
 .dd-wrap{margin:4px 0 6px;}
 .dd-wrap label{font-size:12.5px;}
 #catDrvSel{max-width:100%; padding:7px 10px; font-size:12px;}
