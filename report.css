@@ -295,11 +295,13 @@ tr td:first-child{font-weight:700;}
 .wkblock .kpi .lbl{font-size:11px;}
 .wkblock .kpi .val{font-size:23px; margin-top:3px;}
 .wkblock .kpi .sub{font-size:11.5px; margin-top:3px;}
-.wkblock .bars{gap:7px; flex:1; min-height:0; justify-content:space-around;}
-.wkblock .bar-row{gap:6px;}
+.wkblock .bars{gap:6px; flex:1; min-height:0; justify-content:space-around; overflow:auto;}
+.wkblock .bar-row{gap:7px; align-items:center;}
 .wkblock .bar-track{height:18px; border-radius:7px;}
 .wkblock .bar-fill .seg-count{line-height:18px; font-size:11px; padding:0 6px;}
-.wkblock .bar-lbl{width:38%; min-width:150px; max-width:200px; font-size:12px; white-space:normal; line-height:1.2; text-align:right; margin:auto 0;}
+.wkblock .bar-lbl{width:34%; min-width:118px; max-width:175px; font-size:11.5px; line-height:1.15;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  text-align:right; align-self:center; white-space:normal;}
 .wkblock .bar-val{width:74px; font-size:12px;}
 .wkblock h4{font-size:13.5px; margin:5px 0 3px;}
 .wkblock .wklabel{font-size:15px; margin-bottom:7px;}
