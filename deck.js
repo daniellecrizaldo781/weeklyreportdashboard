@@ -338,55 +338,57 @@ function s1(){
     'How did we perform this week?'+(sPrev!=null?'  ·  Compared to '+weeks[weeks[sel].prev].label+' ('+money(sPrev)+')':''), sec);
 }
 
-/* ================= SLIDE 2 — IVR Branch Performance ================= */
+/* ================= SLIDE 2 — IVR Branch Performance (2-week) ================= */
 function s2(){
-  function ivrBlock(ch){
-    var cv = cur().call[ch]||{};
+  function ivrBlock(ch, w){
+    var cv = w.call[ch]||{};
     var top = (cv.ivr||[]).slice(0,5);
     var stacked = top.map(function(x){ return {l:x.branch, a:x.answered, b:x.abandoned}; });
     var share = top.map(function(x){ return {l:x.branch, v:x.total}; });
-    return '<div class="col"><h3>'+esc(ch)+' IVR — Top 5 <span class="small">(click a branch for hourly detail)</span></h3>'+
-      '<div class="small" style="flex:none">Answered vs Abandoned by IVR Branch</div>'+
-      '<div class="legend-inline"><span class="li"><span class="sw" style="background:#E8578E"></span>Answered</span><span class="li"><span class="sw" style="background:#B99BDD"></span>Abandoned</span></div>'+
+    return '<div class="col"><h3>'+esc(ch)+' IVR — Top 5 <span class="small">(click branch for hourly)</span></h3>'+
+      '<div class="legend-inline"><span class="li"><span class="sw" style="background:#E8578E"></span>Ans '+num(stacked.reduce(function(a,x){return a+x.a;},0))+'</span><span class="li"><span class="sw" style="background:#B99BDD"></span>Aband '+num(stacked.reduce(function(a,x){return a+x.b;},0))+'</span></div>'+
       stackedBars(stacked,'#E8578E','#B99BDD',ch)+
       '<div class="small" style="flex:none">Branch Share</div>'+donut(share,['#E8578E','#B99BDD','#4E9BE5','#7FCBA6','#F0A579'])+'</div>';
   }
-  return slide(2,'IVR Branch Performance','Top 5 IVR branches — answered vs abandoned & share',
-    '<div class="cols ivr">'+ivrBlock('OHA')+ivrBlock('NON-OHA')+'</div>');
+  function weekBlock(w){
+    return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span>'+
+      '<b>'+esc(w.label)+'</b></div><div class="cols ivr">'+ivrBlock('OHA',w)+ivrBlock('NON-OHA',w)+'</div></div>';
+  }
+  var curW = cur(), prevW = prevWeek();
+  var body = '<div class="two-week-scroll">'+weekBlock(curW)+(prevW?weekBlock(prevW):'')+'</div>';
+  return slide(2,'IVR Branch Performance — 2-Week Overview','Answered vs abandoned by IVR branch (current on top, previous below)',
+    '<div style="display:flex;flex-direction:column;gap:10px;min-height:0;flex:1">'+body+'</div>');
 }
 
-/* ================= SLIDE 3 — Call Breakdown ================= */
+/* ================= SLIDE 3 — Call Breakdown (2-week) ================= */
 function s3(){
-  var c = cur(), p = prevWeek();
-  var bd = c.call.breakdown||{};
-  var pbd = p && p.call.breakdown ? p.call.breakdown : null;
-  var oha = bd.oha||{}, nonoha = bd.nonoha||{};
-  // top 5 top call drivers (all branches, by subcategory volume)
-  var topDrivers = (bd.topDriversBySub||[]).slice(0,5).map(function(x){ return {l:x.k, v:x.count}; });
-  // per-branch (per call-driver category) -> top subcategories
+  function drvBlock(w){
+    var bd = w.call.breakdown||{};
+    var oha = bd.oha||{}, nonoha = bd.nonoha||{};
+    var topDrivers = (bd.topDriversBySub||[]).slice(0,5).map(function(x){ return {l:x.k, v:x.count}; });
+    var krow = '<div class="kpis">'+
+      kpi('Total', num(bd.totalTickets||0),'tickets')+
+      kpi('OHA', num(oha.tickets||0),'')+
+      kpi('Non-OHA', num(nonoha.tickets||0),'')+
+      kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
+    return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      krow+'<h4>Top 5 Call Drivers <span class="small">(all branches · by subcategory)</span></h4>'+
+      '<div class="col" style="flex:1">'+bars(topDrivers,'#E8578E',num)+'</div></div>';
+  }
+  var curW = cur(), prevW = prevWeek();
+  // interactive per-call-driver drill-down (current week only)
+  var bd = curW.call.breakdown||{};
   var perCat = bd.perCatDrivers||{};
   var cats = Object.keys(perCat).sort();
-  var krow = '<div class="kpis">'+
-    kpi('Total Tickets', num(bd.totalTickets||0), pbd?delta(bd.totalTickets||0,pbd.totalTickets||0,{fmt:function(d){return (d>0?'+':'-')+num(Math.abs(d));},invert:false}):'')+
-    kpi('OHA Tickets', num(oha.tickets||0), bd.totalTickets? Math.round(oha.tickets/bd.totalTickets*100)+'% of total':'')+
-    kpi('Non-OHA Tickets', num(nonoha.tickets||0), bd.totalTickets? Math.round(nonoha.tickets/bd.totalTickets*100)+'% of total':'')+
-    kpi('Refund Tickets', num(bd.refundTickets||0), pbd?delta(bd.refundTickets||0,pbd.refundTickets||0,{fmt:function(d){return (d>0?'+':'-')+num(Math.abs(d));},invert:true}):'')+'</div>';
-  var driversBar = bars(topDrivers,'#E8578E',num);
-  // dropdown for per-branch top call drivers
-  var selOpts = '<option value="">— pick a call driver —</option>' + cats.map(function(cat){
-    return '<option value="'+esc(cat)+'">'+esc(cat.replace(/_/g,' '))+'</option>';
-  }).join('');
-  var dd = '<div class="dd-wrap"><label>Per-Branch Top Call Drivers</label>'+
+  var dd = '<div class="dd-wrap"><label>Per-Branch Top Call Drivers (current week)</label>'+
     '<select id="catDrvSel"><option value="">— pick a call driver —</option>'+cats.map(function(cat){
       return '<option value="'+esc(cat)+'">'+esc(cat.replace(/_/g,' '))+'</option>';
     }).join('')+'</select></div>';
-  var panel = '<div class="cat-panel" id="catDrvPanel"><div class="small" style="padding:14px">Select a call driver above to see its top subcategories.</div></div>';
-  var body = krow +
-    '<h3>Top 5 Call Drivers <span class="small">(all branches · by subcategory volume)</span></h3>'+
-    '<div class="col drivers" style="flex:1">'+driversBar+'</div>'+
-    '<h3 style="margin-top:8px">📂 Per-Branch Top Call Drivers</h3>'+
-    dd + panel;
-  return slide(3,'Call Breakdown','Why customers contacted us this week', body);
+  var panel = '<div class="cat-panel" id="catDrvPanel"><div class="small" style="padding:12px">Select a call driver to see its top subcategories.</div></div>';
+  var body = '<div class="two-week-scroll">'+drvBlock(curW)+(prevW?drvBlock(prevW):'')+
+    '<div class="wkblock"><div class="wklabel"><span class="wkdot wkcur"></span><b>📂 Per-Branch Top Call Drivers</b></div>'+dd+panel+'</div></div>';
+  return slide(3,'Call Breakdown — 2-Week Overview','Top call drivers per week (current on top, previous below)',
+    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 function __renderCatDrivers(cat){
   var panel = document.getElementById('catDrvPanel');
@@ -402,35 +404,36 @@ function __renderCatDrivers(cat){
       rows+'<tr class="lb-total"><td colspan="2">Total</td><td>'+num(total)+'</td></tr></tbody></table>'+
       '<div class="small" style="margin-top:6px">'+esc(cat.replace(/_/g,' '))+' — top subcategories by ticket volume.</div>';
   } else {
-    panel.innerHTML = '<div class="small" style="padding:14px">Select a call driver above to see its top subcategories.</div>';
+    panel.innerHTML = '<div class="small" style="padding:12px">Select a call driver to see its top subcategories.</div>';
   }
 }
 window.__renderCatDrivers = __renderCatDrivers;
 
-/* ================= SLIDE 4 — Refund Overview ================= */
+/* ================= SLIDE 4 — Refund Overview (2-week) ================= */
 function s4(){
-  var c = cur(), p = prevWeek();
-  var bd = c.call.breakdown||{};
-  var pbd = p && p.call.breakdown ? p.call.breakdown : null;
-  var oha = bd.oha||{}, nonoha = bd.nonoha||{};
-  var poha = pbd && pbd.oha ? pbd.oha : null, pnon = pbd && pbd.nonoha ? pbd.nonoha : null;
-  var ohaReasons = (oha.topRefundReason||[]).slice(0,4).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
-  var nonohaReasons = (nonoha.topRefundReason||[]).slice(0,4).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
-  var krow = '<div class="kpis">'+
-    kpi('OHA Tickets', num(oha.tickets||0), '', 'tot')+
-    kpi('OHA Refund Tickets', num(oha.refundTickets||0), '', 'tot')+
-    kpi('Non-OHA Tickets', num(nonoha.tickets||0), '', 'blue')+
-    kpi('Non-OHA Refund Tickets', num(nonoha.refundTickets||0), '', 'blue')+
-    kpi('OHA Refunded', money(oha.refundAmount||0), poha? 'Prev '+money(poha.refundAmount||0)+' &middot; '+delta(oha.refundAmount||0,poha.refundAmount||0,{fmt:moneyS,invert:true}):'', 'tot')+
-    kpi('Non-OHA Refunded', money(nonoha.refundAmount||0), pnon? 'Prev '+money(pnon.refundAmount||0)+' &middot; '+delta(nonoha.refundAmount||0,pnon.refundAmount||0,{fmt:moneyS,invert:true}):'', 'blue')+'</div>';
-  var body = krow + '<div class="cols">'+
-    '<div class="col"><h3><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h3>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
-    '<div class="col"><h3><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h3>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
-    '<div class="col" style="flex:1"><h3>🏷 Top Refund Reason per Brand</h3>'+
-    '<div class="scrollbox"><table><thead><tr><th>Brand</th><th>Refunded</th><th>Tickets</th><th>Top Reason</th></tr></thead><tbody>'+
-    (bd.byBrand||[]).map(function(x){ return '<tr><td>'+esc(x.brand)+'</td><td>'+money(x.refund)+'</td><td>'+num(x.tickets)+'</td><td>'+esc(x.topReason)+'</td></tr>'; }).join('')+
-    '</tbody></table></div></div>';
-  return slide(4,'Refund Overview','Refund tickets, amounts & top reasons per channel', body);
+  function refBlock(w){
+    var bd = w.call.breakdown||{};
+    var oha = bd.oha||{}, nonoha = bd.nonoha||{};
+    var ohaReasons = (oha.topRefundReason||[]).slice(0,3).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
+    var nonohaReasons = (nonoha.topRefundReason||[]).slice(0,3).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
+    var krow = '<div class="kpis">'+
+      kpi('OHA Refunded', money(oha.refundAmount||0),'','tot')+
+      kpi('Non-OHA Refunded', money(nonoha.refundAmount||0),'','blue')+
+      kpi('Total Refund', money(bd.refundAmount||0),'')+
+      kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
+    return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      krow+'<div class="cols">'+
+      '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
+      '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
+      '<div class="col" style="flex:1"><h4>🏷 Top Refund Reason per Brand</h4>'+
+      '<div class="scrollbox"><table><thead><tr><th>Brand</th><th>Refunded</th><th>Tickets</th></tr></thead><tbody>'+
+      (bd.byBrand||[]).slice(0,6).map(function(x){ return '<tr><td>'+esc(x.brand)+'</td><td>'+money(x.refund)+'</td><td>'+num(x.tickets)+'</td></tr>'; }).join('')+
+      '</tbody></table></div></div></div>';
+  }
+  var curW = cur(), prevW = prevWeek();
+  var body = '<div class="two-week-scroll">'+refBlock(curW)+(prevW?refBlock(prevW):'')+'</div>';
+  return slide(4,'Refund Overview — 2-Week Overview','Refund tickets, amounts & top reasons per channel (current on top, previous below)',
+    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 
 /* ================= SLIDE 5 — Week-over-Week Refund Trends ================= */
