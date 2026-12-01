@@ -409,7 +409,6 @@ function s3(){
       kpi('Non-OHA', num(nonoha.tickets||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
-      weekNote(w)+
       krow+'<h4>Top 5 Call Drivers <span class="small">(all branches · by subcategory)</span></h4>'+
       '<div class="col" style="flex:1">'+bars(topDrivers,'#E8578E',num)+'</div></div>';
   }
@@ -460,7 +459,6 @@ function s4(){
       kpi('Total Refund', money(bd.refundAmount||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
-      weekNote(w)+
       krow+'<div class="cols">'+
       '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
       '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
