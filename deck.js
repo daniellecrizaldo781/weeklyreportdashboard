@@ -388,7 +388,8 @@ function s2(){
       '<div class="small" style="flex:none">Branch Share</div>'+donut(share,['#E8578E','#B99BDD','#4E9BE5','#7FCBA6','#F0A579'])+'</div>';
   }
   function weekBlock(w){
-    return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span>'+
+    var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span>'+
       '<b>'+esc(w.label)+'</b></div><div class="cols ivr">'+ivrBlock('OHA',w)+ivrBlock('NON-OHA',w)+'</div></div>';
   }
   var curW = cur(), prevW = prevWeek();
@@ -408,7 +409,8 @@ function s3(){
       kpi('OHA', num(oha.tickets||0),'')+
       kpi('Non-OHA', num(nonoha.tickets||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
-    return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+    var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
       krow+'<h4>Top 5 Call Drivers <span class="small">(all branches · by subcategory)</span></h4>'+
       '<div class="col" style="flex:1">'+bars(topDrivers,'#E8578E',num)+'</div></div>';
   }
@@ -496,27 +498,36 @@ function s5(){
   return slide(5,'Week-over-Week Refund Trends','Refunded amount across recent weeks', body);
 }
 
-/* ================= SLIDE 6 — Back Office Hours ================= */
+/* ================= SLIDE 6 — Back Office Hours (2-week) ================= */
 function s6(){
-  var bo = (cur().call && cur().call.backOffice) || [];
-  var dnd = (cur().call && cur().call.dnd) || [];
-  var total = bo.reduce(function(a,b){return a+b.hrs;},0);
-  var dndTotal = dnd.reduce(function(a,b){return a+b.hrs;},0);
-  var rows = bo.map(function(b){ return {l:b.a, v:b.hrs}; });
-  var dndRows = dnd.map(function(b){ return {l:b.a, v:b.hrs}; });
-  var krow = '<div class="kpis">'+
-    kpi('Agents (back office)', num(bo.length), 'this week')+
-    kpi('Total Back-Office Hours', num(Math.round(total*10)/10)+' h', 'all agents','accent')+
-    kpi('Avg per Agent', bo.length? (Math.round(total/bo.length*10)/10)+' h':'0 h', 'active this week')+
-    kpi('DND Agents', num(dnd.length), 'this week','blue')+
-    kpi('Total DND Hours', num(Math.round(dndTotal*10)/10)+' h', 'all agents','blue')+'</div>';
-  var body = krow + '<div class="col" style="flex:1"><h3>🕐 Back-Office Hours by Agent <span class="small">(click a name for daily detail)</span></h3>'+
-    (rows.length?'':'<div class="small" style="padding:12px">No back-office activity recorded this week.</div>')+
-    bars(rows,'#B99BDD',function(v){return v+' h';},null,true)+
-    '<h3 style="margin-top:14px">🚫 DND (Do Not Disturb) Hours by Agent <span class="small">(click a name for daily detail)</span></h3>'+
-    (dndRows.length?'':'<div class="small" style="padding:12px">No DND activity recorded this week.</div>')+
-    bars(dndRows,'#4E9BE5',function(v){return v+' h';},null,true)+'</div>';
-  return slide(6,'Back Office Hours','Individual agent back-office & DND time','<div style="display:flex;flex-direction:column;gap:16px;min-height:0;flex:1">'+body+'</div>');
+  function boBlock(w){
+    var bo = (w.call && w.call.backOffice) || [];
+    var dnd = (w.call && w.call.dnd) || [];
+    var total = bo.reduce(function(a,b){return a+b.hrs;},0);
+    var dndTotal = dnd.reduce(function(a,b){return a+b.hrs;},0);
+    var rows = bo.map(function(b){ return {l:b.a, v:b.hrs}; });
+    var dndRows = dnd.map(function(b){ return {l:b.a, v:b.hrs}; });
+    var krow = '<div class="kpis">'+
+      kpi('Agents (back office)', num(bo.length),'')+
+      kpi('Total BO Hours', num(Math.round(total*10)/10)+' h','','accent')+
+      kpi('DND Agents', num(dnd.length),'','blue')+
+      kpi('Total DND Hours', num(Math.round(dndTotal*10)/10)+' h','','blue')+'</div>';
+    var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      krow+
+      '<div class="cols">'+
+      '<div class="col"><h4><span class="dot" style="background:#B99BDD"></span>Back-Office Hours <span class="small">(click name)</span></h4>'+
+        (rows.length?'':'<div class="small">No back-office activity.</div>')+
+        '<div style="flex:1">'+bars(rows,'#B99BDD',function(v){return v+' h';},null,true)+'</div></div>'+
+      '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>DND Hours <span class="small">(click name)</span></h4>'+
+        (dndRows.length?'':'<div class="small">No DND activity.</div>')+
+        '<div style="flex:1">'+bars(dndRows,'#4E9BE5',function(v){return v+' h';},null,true)+'</div></div>'+
+      '</div></div>';
+  }
+  var curW = cur(), prevW = prevWeek();
+  var body = '<div class="two-week-scroll">'+boBlock(curW)+(prevW?boBlock(prevW):'')+'</div>';
+  return slide(6,'Back Office Hours — 2-Week Overview','Back-office & DND hours per agent (current left, previous right)',
+    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 
 /* ================= SLIDE 7 — Team Weekly Performance ================= */
