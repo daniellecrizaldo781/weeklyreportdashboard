@@ -44,7 +44,7 @@ body{
   radial-gradient(800px 400px at 10% 100%,rgba(255,224,238,.5),transparent),
   linear-gradient(160deg,#FFF0F5 0%,#FDF3F8 40%,#F6EEFB 100%);}
 .slide{
-  position:absolute; width:min(94vw,1280px); height:min(92vh,720px);
+  position:absolute; width:min(96vw,1500px); height:min(94vh,1150px);
   background:var(--card); border-radius:22px; box-shadow:var(--shadow);
   padding:34px 42px; overflow:hidden; display:flex; flex-direction:column;
   opacity:0; transform:translateX(42px) scale(.985); pointer-events:none;
@@ -289,4 +289,36 @@ tr td:first-child{font-weight:700;}
 .wkblock .wkhead{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
 .wkblock .small{color:var(--muted);}
 .wkblock .bars,.wkblock .combo{flex:1; min-height:0;}
-.two-week-scroll{overflow:auto; min-height:0; flex:1; padding-right:4px;}
+.two-week-scroll{overflow:hidden; min-height:0; flex:1; display:flex; flex-direction:column; gap:8px;}
+.wkblock{border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; background:#fff; margin-bottom:0; flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column;}
+.wkblock .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; flex:none;}
+.wkblock .kpi{padding:8px 12px; border-radius:12px;}
+.wkblock .kpi .lbl{font-size:9.5px;}
+.wkblock .kpi .val{font-size:19px; margin-top:2px;}
+.wkblock .kpi .sub{font-size:10px; margin-top:2px;}
+.wkblock .bars{gap:3px; flex:1; min-height:0;}
+.wkblock .bar-row{gap:6px;}
+.wkblock .bar-track{height:13px; border-radius:6px;}
+.wkblock .bar-fill .seg-count{line-height:13px; font-size:9px; padding:0 4px;}
+.wkblock .bar-lbl{width:118px; font-size:10px;}
+.wkblock .bar-val{width:66px; font-size:10px;}
+.wkblock h4{font-size:12px; margin:4px 0 2px;}
+.wkblock .wklabel{font-size:12px; margin-bottom:5px;}
+.wkblock .donut{width:82px;height:82px;}
+.wkblock .donut-wrap{gap:6px;}
+.wkblock .donut .center .v{font-size:15px;}
+.wkblock .donut .center .l{font-size:8px;}
+.wkblock .legend{font-size:9.5px;}
+.wkblock .legend .li{margin:2px 0;}
+.wkblock .scrollbox{overflow:hidden; padding:3px; flex:none;}
+.wkblock table{font-size:11px;}
+.wkblock th{font-size:9px; padding:4px 6px;}
+.wkblock td{padding:4px 6px;}
+.wkblock .cols{min-height:0; flex:1;}
+.wkblock .col{min-height:0;}
+.dd-wrap{margin:4px 0 6px;}
+.dd-wrap label{font-size:11px;}
+#catDrvSel{max-width:100%; padding:7px 10px; font-size:12px;}
+.cat-panel{padding:8px; min-height:56px;}
+.cat-panel table{font-size:11px;}
+.cat-panel th,.cat-panel td{padding:4px 8px;}
