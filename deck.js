@@ -389,7 +389,7 @@ function s2(){
   }
   function weekBlock(w){
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span>'+
-      '<b>'+esc(w.label)+'</b></div>'+weekNote(w)+'<div class="cols ivr">'+ivrBlock('OHA',w)+ivrBlock('NON-OHA',w)+'</div></div>';
+      '<b>'+esc(w.label)+'</b></div><div class="cols ivr">'+ivrBlock('OHA',w)+ivrBlock('NON-OHA',w)+'</div></div>';
   }
   var curW = cur(), prevW = prevWeek();
   var body = '<div class="two-week-scroll">'+weekBlock(curW)+(prevW?weekBlock(prevW):'')+'</div>';
