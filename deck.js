@@ -410,9 +410,7 @@ function s3(){
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
       krow+'<h4>Top 5 Call Drivers <span class="small">(all branches · by subcategory)</span></h4>'+
-      '<div class="scrollbox"><table><thead><tr><th>#</th><th>Call Driver</th><th>Tickets</th></tr></thead><tbody>'+
-      (topDrivers.length? topDrivers.map(function(x,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(x.l)+'</td><td>'+num(x.v)+'</td></tr>'; }).join('')
-        : '<tr><td colspan="3" class="small">No driver data</td></tr>')+'</tbody></table></div></div>';
+      '<div class="col" style="flex:1">'+bars(topDrivers,'#E8578E',num)+'</div></div>';
   }
   var curW = cur(), prevW = prevWeek();
   // interactive per-call-driver drill-down (current week only)
@@ -460,18 +458,10 @@ function s4(){
       kpi('Non-OHA Refunded', money(nonoha.refundAmount||0),'','blue')+
       kpi('Total Refund', money(bd.refundAmount||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
-    function reasonTable(rows){
-      return '<table><thead><tr><th>Refund Reason</th><th>Refunded</th><th>Tickets</th></tr></thead><tbody>'+
-        (rows.length? rows.map(function(x){
-          return '<tr><td>'+esc(x.k)+'</td><td>'+money(x.refund)+'</td><td>'+num(x.count)+'</td></tr>';
-        }).join('') : '<tr><td colspan="3" class="small">No refund records</td></tr>')+'</tbody></table>';
-    }
     return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
       krow+'<div class="cols">'+
-      '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+
-        '<div class="scrollbox">'+reasonTable(oha.topRefundReason||[])+'</div></div>'+
-      '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+
-        '<div class="scrollbox">'+reasonTable(nonoha.topRefundReason||[])+'</div></div></div>'+
+      '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
+      '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
       '<div class="col" style="flex:1"><h4>🏷 Top Refund Reason per Brand</h4>'+
       '<div class="scrollbox"><table><thead><tr><th>Brand</th><th>Refunded</th><th>Tickets</th></tr></thead><tbody>'+
       (bd.byBrand||[]).slice(0,6).map(function(x){ return '<tr><td>'+esc(x.brand)+'</td><td>'+money(x.refund)+'</td><td>'+num(x.tickets)+'</td></tr>'; }).join('')+
