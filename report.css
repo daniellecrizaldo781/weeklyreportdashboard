@@ -336,3 +336,9 @@ tr td:first-child{font-weight:700;}
 .wknote .wkd.up{color:var(--up);}
 .wknote .wkd.down{color:var(--down);}
 .wknote .wkd.flat{color:var(--flat);}
+
+/* highlight the current-week column */
+.wk-cur{border:2.5px solid var(--pink); box-shadow:0 6px 22px rgba(232,87,142,.22); background:linear-gradient(180deg,#FFF6FA,#FFFDFF)!important;}
+.wk-cur .wklabel{color:var(--pink);}
+.wk-cur .wklabel b{color:var(--pink);}
+.wk-cur .col{background:#FFF9FC;}

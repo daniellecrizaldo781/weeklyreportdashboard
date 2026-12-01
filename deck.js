@@ -451,14 +451,16 @@ function s4(){
   function refBlock(w){
     var bd = w.call.breakdown||{};
     var oha = bd.oha||{}, nonoha = bd.nonoha||{};
-    var ohaReasons = (oha.topRefundReason||[]).slice(0,3).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
-    var nonohaReasons = (nonoha.topRefundReason||[]).slice(0,3).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
+    function sortRefund(rows){ return (rows||[]).slice().sort(function(a,b){ return (b.refund||0)-(a.refund||0); }); }
+    var ohaReasons = sortRefund(oha.topRefundReason).slice(0,3).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
+    var nonohaReasons = sortRefund(nonoha.topRefundReason).slice(0,3).map(function(x){ return {l:x.k, v:x.refund, vs:num(x.count)+' '+(x.count===1?'ticket':'tickets')}; });
     var krow = '<div class="kpis">'+
       kpi('OHA Refunded', money(oha.refundAmount||0),'','tot')+
       kpi('Non-OHA Refunded', money(nonoha.refundAmount||0),'','blue')+
       kpi('Total Refund', money(bd.refundAmount||0),'')+
       kpi('Refund Tickets', num(bd.refundTickets||0),'')+'</div>';
-    return '<div class="wkblock"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+    var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
       krow+'<div class="cols">'+
       '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
       '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
