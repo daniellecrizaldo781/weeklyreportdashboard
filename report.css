@@ -342,3 +342,9 @@ tr td:first-child{font-weight:700;}
 .wk-cur .wklabel{color:var(--pink);}
 .wk-cur .wklabel b{color:var(--pink);}
 .wk-cur .col{background:#FFF9FC;}
+
+/* week-over-week increase/decrease indicator */
+.ind{display:inline-block; font-weight:800; font-size:10px; margin-left:5px; white-space:nowrap;}
+.ind.up{color:var(--up);}
+.ind.down{color:var(--down);}
+.ind.flat{color:var(--flat);}

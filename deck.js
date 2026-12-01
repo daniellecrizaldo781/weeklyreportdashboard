@@ -530,37 +530,58 @@ function s6(){
     '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 
-/* ================= SLIDE 7 — Team Weekly Performance ================= */
+/* ================= SLIDE 7 — Team Weekly Performance (2-week) ================= */
 function s7(){
-  var t = cur().team||{}, pt = prevWeek()?prevWeek().team:null;
-  var rows = t.rank||[];
-  var top = rows[0];
-  var cs = t.callStats||[], pcs = pt?pt.callStats:[];
+  function byAgent(arr){ var m={}; (arr||[]).forEach(function(c){ m[c.a]=c; }); return m; }
   function avgPick(arr){ if(!arr.length) return null; return arr.reduce(function(a,b){return a+(b.pickupRate||0);},0)/arr.length; }
   function avgAht(arr){ var secs=arr.map(function(b){return ahtToSec(b.aht);}).filter(function(x){return x!=null && !isNaN(x);}); if(!secs.length) return null; return secs.reduce(function(a,b){return a+b;},0)/secs.length; }
-  var ap=avgPick(cs), apP=avgPick(pcs), aa=avgAht(cs), aaP=avgAht(pcs);
-  var krow = '<div class="kpis">'+
-    kpi('Avg Pick Up', ap!=null? ap.toFixed(1)+'%':'—', apP!=null? delta(ap,apP,{fmt:function(d){return pctS(d);},invert:false}):'')+
-    kpi('Avg AHT', aa!=null? secToAht(aa):'—', aaP!=null? delta(aa,aaP,{fmt:function(d){return (d>0?'+':'-')+Math.abs(d).toFixed(0)+'s';},invert:true}):'')+'</div>';
-  var chips = '<div class="chiprow">'+
-    '<span class="pill pink">Prev Week Pick Up: '+(apP!=null? apP.toFixed(1)+'%':'—')+'</span>'+
-    '<span class="pill blue">Prev Week Avg AHT: '+(aaP!=null? secToAht(aaP):'—')+'</span></div>';
-  var tr = '<tr><th>Rank</th><th>Agent</th><th>Ringing Attempts</th><th>Picked Up</th><th>Not Picked</th><th>Pick Up %</th><th>AHT</th></tr>';
-  // If scorecards not yet published (current week), fall back to callStats table entries.
-  var rowsForTable = rows.length ? rows : cs.map(function(c){ return {a:c.a, calls:c}; });
-  var tb = rowsForTable.map(function(r,i){
-    var cs2=r.calls||{};
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(r.a)+'</td>'+
-      '<td>'+(cs2.attempts!=null?num(cs2.attempts):'—')+'</td>'+
-      '<td>'+(cs2.pickedUp!=null?num(cs2.pickedUp):'—')+'</td>'+
-      '<td>'+(cs2.notPickedUp!=null?num(cs2.notPickedUp):'—')+'</td>'+
-      '<td>'+(cs2.pickupRate!=null?cs2.pickupRate+'%':'—')+'</td>'+
-      '<td>'+(cs2.aht?esc(cs2.aht):'—')+'</td></tr>';
-  }).join('') || '<tr><td colspan="7" class="small">No scorecard for this week.</td></tr>';
-  var body = krow + chips + '<div class="scrollbox"><table><thead>'+tr+'</thead><tbody>'+tb+'</tbody></table></div>'+
-    '<div class="small">Picked Up = calls answered · Not Picked = calls missed.</div>';
-
-    return slide(7,'Team Weekly Performance','Individual CSR scorecards & call productivity','<div style="display:flex;flex-direction:column;gap:16px;min-height:0;flex:1">'+body+'</div>');
+  // inline WO-W indicator. goodUp=true => higher is better (pick up). For AHT, lower is better.
+  function ind(cur, prev, goodUp){
+    if(cur==null || prev==null) return '';
+    var d = cur - prev;
+    if(d===0) return '<span class="ind flat">• 0</span>';
+    var dCls = d>0 ? (goodUp?'up':'down') : (goodUp?'down':'up');
+    return '<span class="ind '+dCls+'">'+(d>0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</span>';
+  }
+  function wkBlock(w){
+    var t = w.team||{};
+    var cs = t.callStats||[];
+    // compare to the week right before THIS week (so each column has its own trend)
+    var pcs = (w.prev && weeks[w.prev]) ? ((weeks[w.prev].team||{}).callStats||[]) : [];
+    var pm = byAgent(pcs);
+    var ap=avgPick(cs), aa=avgAht(cs);
+    var apP=avgPick(pcs), aaP=avgAht(pcs);
+    var krow = '<div class="kpis">'+
+      kpi('Avg Pick Up', ap!=null? ap.toFixed(1)+'%':'—', apP!=null? ind(ap,apP,true):'')+
+      kpi('Avg AHT', aa!=null? secToAht(aa):'—', aaP!=null? indAht(aa,aaP):'')+'</div>';
+    var tr = '<tr><th>Agent</th><th>Attempts</th><th>Picked</th><th>Pick Up %</th><th>AHT</th></tr>';
+    var tb = cs.map(function(cc){
+      var pc = pm[cc.a]||{};
+      var pu = cc.pickupRate, ppu = pc.pickupRate;
+      var ahtS = ahtToSec(cc.aht), pahtS = ahtToSec(pc.aht);
+      return '<tr><td>'+esc(cc.a)+'</td>'+
+        '<td>'+(cc.attempts!=null?num(cc.attempts):'—')+'</td>'+
+        '<td>'+(cc.pickedUp!=null?num(cc.pickedUp):'—')+'</td>'+
+        '<td>'+(pu!=null?pu+'%':'—')+(pu!=null&&ppu!=null? ind(pu,ppu,true):'')+'</td>'+
+        '<td>'+(cc.aht?esc(cc.aht):'—')+(ahtS!=null&&pahtS!=null? indAht(ahtS,pahtS):'')+'</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="small">No call productivity data.</td></tr>';
+    var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      krow+'<div class="scrollbox"><table><thead>'+tr+'</thead><tbody>'+tb+'</tbody></table>'+
+      '<div class="small">▲/▼ vs '+((w.prev&&weeks[w.prev])?weeks[w.prev].label:'prev')+'. Pick Up: ▲=better; AHT: ▼=better.</div></div></div>';
+  }
+  // helper for AHT (lower is better)
+  function indAht(curSec, prevSec){
+    if(curSec==null||prevSec==null) return '';
+    var d = curSec - prevSec;
+    if(d===0) return '<span class="ind flat">• 0</span>';
+    var dCls = d<0 ? 'up' : 'down';  // lower AHT = up(good)
+    return '<span class="ind '+dCls+'">'+(d<0?'▼':'▲')+' '+Math.abs(d).toFixed(0)+'s</span>';
+  }
+  var curW = cur(), prevW = prevWeek();
+  var body = '<div class="two-week-scroll">'+wkBlock(curW)+(prevW?wkBlock(prevW):'')+'</div>';
+  return slide(7,'Team Weekly Performance — 2-Week Overview','CSR call productivity, current left (pink) & previous right — ▲/▼ = change vs prior week',
+    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 
 /* ================= SLIDE 8 — Daily Email Support Productivity ================= */
@@ -586,28 +607,44 @@ function s8(){
   return slide(8,'Daily Email Support Productivity','Tickets handled per day by each agent','<div style="display:flex;flex-direction:column;gap:16px;min-height:0;flex:1">'+body+'</div>');
 }
 
-/* ================= SLIDE 9 — Scorecard Record ================= */
+/* ================= SLIDE 9 — Scorecard Record (2-week) ================= */
 function s9(){
-  var t = cur().team||{};
-  var rows = t.rank||[];
-  var top = rows[0];
-  var krow = '<div class="kpis">'+
-    kpi('Top Performing CSR', top?'<span style="font-size:20px">'+esc(top.a)+'</span>':'—', top? (top.total+'% this week'):'','accent')+
-    kpi('Team Avg Score', (t.avgOverall||0)+'%', 'week total / 100')+'</div>';
-  var tr = '<tr><th>Rank</th><th>Agent</th><th>Attendance</th><th>Quality</th><th>Productivity</th><th>Work Ethic</th><th>Overall</th><th>TOTAL</th></tr>';
-  var tb = rows.map(function(r,i){
-    var hl = (i===0)?' style="background:#FFF0F6"':'';
-    return '<tr'+hl+'><td>'+(i+1)+'</td><td>'+esc(r.a)+'</td>'+
-      '<td>'+(r.att!=null?r.att+'%':'—')+'</td>'+
-      '<td>'+(r.qual!=null?r.qual+'%':'—')+'</td>'+
-      '<td>'+(r.prod!=null?r.prod+'%':'—')+'</td>'+
-      '<td>'+(r.we!=null?r.we+'%':'—')+'</td>'+
-      '<td>'+(r.pct!=null?r.pct+'%':'—')+'</td>'+
-      '<td><b>'+r.total+'%</b></td></tr>';
-  }).join('') || '<tr><td colspan="8" class="small">No scorecard for this week.</td></tr>';
-  var body = krow + '<div class="scrollbox"><table><thead>'+tr+'</thead><tbody>'+tb+'</tbody></table></div>'+
-    '<div class="small">Scores as recorded in the Weekly Scorecard (not capped). Top performer highlighted.</div>';
-  return slide(8,'Scorecard Record','All CSR scores this week','<div style="display:flex;flex-direction:column;gap:16px;min-height:0;flex:1">'+body+'</div>');
+  function byAgent(arr){ var m={}; (arr||[]).forEach(function(x){ m[x.a]=x; }); return m; }
+  function sInd(cur, prev){
+    if(cur==null||prev==null) return '';
+    var d = cur - prev;
+    if(d===0) return '<span class="ind flat">• 0</span>';
+    var dCls = d>0 ? 'up' : 'down';
+    return '<span class="ind '+dCls+'">'+(d>0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</span>';
+  }
+  function wkBlock(w){
+    var t = w.team||{};
+    var rows = t.rank||[];
+    var top = rows[0];
+    var pRank = (w.prev && weeks[w.prev]) ? byAgent((weeks[w.prev].team||{}).rank) : {};
+    var krow = '<div class="kpis">'+
+      kpi('Top CSR', top?'<span style="font-size:19px">'+esc(top.a)+'</span>':'—', top? (top.total+'% this week'):'','accent')+
+      kpi('Team Avg Score', (t.avgOverall||0)+'%', '')+'</div>';
+    var tr = '<tr><th>Admin</th><th>Agent</th><th>Attendance</th><th>Quality</th><th>Productivity</th><th>Work Ethic</th><th>TOTAL</th></tr>';
+    var tb = rows.map(function(r,i){
+      var hl = (i===0)?' style="background:#FFF0F6"':'';
+      var pt = pRank[r.a]||{};
+      return '<tr'+hl+'><td>'+(i+1)+'</td><td>'+esc(r.a)+'</td>'+
+        '<td>'+(r.att!=null?r.att+'%':'—')+'</td>'+
+        '<td>'+(r.qual!=null?r.qual+'%':'—')+'</td>'+
+        '<td>'+(r.prod!=null?r.prod+'%':'—')+'</td>'+
+        '<td>'+(r.we!=null?r.we+'%':'—')+'</td>'+
+        '<td><b>'+r.total+'%</b>'+(pt.total!=null? sInd(r.total, pt.total):'')+'</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="small">No scorecard for this week.</td></tr>';
+    var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
+      krow+'<div class="scrollbox"><table><thead>'+tr+'</thead><tbody>'+tb+'</tbody></table>'+
+      '<div class="small">▲/▼ on TOTAL = change vs '+((w.prev&&weeks[w.prev])?weeks[w.prev].label:'prev')+'. Scores not capped.</div></div></div>';
+  }
+  var curW = cur(), prevW = prevWeek();
+  var body = '<div class="two-week-scroll">'+wkBlock(curW)+(prevW?wkBlock(prevW):'')+'</div>';
+  return slide(9,'Scorecard Record — 2-Week Overview','Current week left (pink) & previous right — ▲/▼ = total-score change vs prior week',
+    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
 }
 
 var ALL_SLIDES = [s1,s2,s3,s4,s5,s6,s7,s8,s9];
