@@ -467,14 +467,28 @@ function s4(){
       '<div class="col"><h4><span class="dot" style="background:#E8578E"></span>OHA Top Refund Reasons</h4>'+bars(ohaReasons,'#E8578E',money,'hl')+'</div>'+
       '<div class="col"><h4><span class="dot" style="background:#4E9BE5"></span>Non-OHA Top Refund Reasons</h4>'+bars(nonohaReasons,'#4E9BE5',money,'hl')+'</div></div>'+
       '<div class="col" style="flex:1"><h4>🏷 Top Refund Reason per Brand</h4>'+
-      '<div class="scrollbox"><table><thead><tr><th>Brand</th><th>Refunded</th><th>Tickets</th></tr></thead><tbody>'+
-      (bd.byBrand||[]).slice(0,6).map(function(x){ return '<tr><td>'+esc(x.brand)+'</td><td>'+money(x.refund)+'</td><td>'+num(x.tickets)+'</td></tr>'; }).join('')+
+      '<div class="scrollbox"><table><thead><tr><th>Brand</th><th class="td-money">Refunded</th><th class="td-tix">Tickets</th></tr></thead><tbody>'+
+      (bd.byBrand||[]).slice(0,6).map(function(x){ return '<tr><td>'+esc(x.brand)+'</td><td class="td-money">'+money(x.refund)+'</td><td class="td-tix">'+num(x.tickets)+'</td></tr>'; }).join('')+
       '</tbody></table></div></div></div>';
   }
   var curW = cur(), prevW = prevWeek();
-  var body = '<div class="two-week-scroll">'+refBlock(curW)+(prevW?refBlock(prevW):'')+'</div>';
+  function refDiffChip(){
+    if(!curW || !prevW) return '';
+    var cb = curW.call.breakdown||{}, pb = prevW.call.breakdown||{};
+    var ca = cb.refundAmount||0, pa = pb.refundAmount||0;
+    var ct = cb.refundTickets||0, pt = pb.refundTickets||0;
+    var dA = ca-pa, dT = ct-pt;
+    var aCls = dA>0?'up':(dA<0?'down':'flat');
+    var tCls = dT>0?'up':(dT<0?'down':'flat');
+    return '<div class="chiprow">'+
+      '<span class="pill"><span class="mini-lbl">Total vs prev</span> <span class="ind '+aCls+'">'+(dA>0?'▲':'')+(dA<0?'▼':'')+' '+moneyS(dA)+' <span class="small">('+(pa?pctS(dA/pa*100):'—')+')</span></span></span>'+
+      '<span class="pill"><span class="mini-lbl">Tickets vs prev</span> <span class="ind '+tCls+'">'+(dT>0?'▲':'')+(dT<0?'▼':'')+' '+num(Math.abs(dT))+' <span class="small">('+(pt?pctS(dT/pt*100):'—')+')</span></span></span>'+
+      '</div>';
+  }
+  var body = '<div style="display:flex;flex-direction:column;gap:10px;min-height:0;flex:1">'+
+    refDiffChip()+'<div class="two-week-scroll">'+refBlock(curW)+(prevW?refBlock(prevW):'')+'</div></div>';
   return slide(4,'Refund Overview — 2-Week Overview','Refund tickets, amounts & top reasons per channel (current left, previous right)',
-    '<div style="display:flex;flex-direction:column;min-height:0;flex:1">'+body+'</div>');
+    body);
 }
 
 /* ================= SLIDE 5 — Week-over-Week Refund Trends ================= */
@@ -559,11 +573,17 @@ function s7(){
       var pc = pm[cc.a]||{};
       var pu = cc.pickupRate, ppu = pc.pickupRate;
       var ahtS = ahtToSec(cc.aht), pahtS = ahtToSec(pc.aht);
+      function cellCls(cur, prev, goodUp){
+        if(cur==null||prev==null) return '';
+        var d = cur - prev; if(d===0) return '';
+        var good = goodUp ? d>0 : d<0;
+        return good ? ' cell-good' : ' cell-bad';
+      }
       return '<tr><td>'+esc(cc.a)+'</td>'+
         '<td>'+(cc.attempts!=null?num(cc.attempts):'—')+'</td>'+
         '<td>'+(cc.pickedUp!=null?num(cc.pickedUp):'—')+'</td>'+
-        '<td>'+(pu!=null?pu+'%':'—')+(pu!=null&&ppu!=null? ind(pu,ppu,true):'')+'</td>'+
-        '<td>'+(cc.aht?esc(cc.aht):'—')+(ahtS!=null&&pahtS!=null? indAht(ahtS,pahtS):'')+'</td></tr>';
+        '<td class="'+(pu!=null&&ppu!=null?cellCls(pu,ppu,true):'')+'">'+(pu!=null?pu+'%':'—')+(pu!=null&&ppu!=null? ind(pu,ppu,true):'')+'</td>'+
+        '<td class="'+(ahtS!=null&&pahtS!=null?cellCls(ahtS,pahtS,false):'')+'">'+(cc.aht?esc(cc.aht):'—')+(ahtS!=null&&pahtS!=null? indAht(ahtS,pahtS):'')+'</td></tr>';
     }).join('') || '<tr><td colspan="5" class="small">No call productivity data.</td></tr>';
     var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
     return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
@@ -625,7 +645,7 @@ function s9(){
     var krow = '<div class="kpis">'+
       kpi('Top CSR', top?'<span style="font-size:19px">'+esc(top.a)+'</span>':'—', top? (top.total+'% this week'):'','accent')+
       kpi('Team Avg Score', (t.avgOverall||0)+'%', '')+'</div>';
-    var tr = '<tr><th>Admin</th><th>Agent</th><th>Attendance</th><th>Quality</th><th>Productivity</th><th>Work Ethic</th><th>TOTAL</th></tr>';
+    var tr = '<tr><th>Rank</th><th>Agent</th><th>Attendance</th><th>Quality</th><th>Productivity</th><th>Work Ethic</th><th class="th-total">TOTAL</th></tr>';
     var tb = rows.map(function(r,i){
       var hl = (i===0)?' style="background:#FFF0F6"':'';
       var pt = pRank[r.a]||{};
@@ -634,7 +654,7 @@ function s9(){
         '<td>'+(r.qual!=null?r.qual+'%':'—')+'</td>'+
         '<td>'+(r.prod!=null?r.prod+'%':'—')+'</td>'+
         '<td>'+(r.we!=null?r.we+'%':'—')+'</td>'+
-        '<td><b>'+r.total+'%</b>'+(pt.total!=null? sInd(r.total, pt.total):'')+'</td></tr>';
+        '<td class="td-total"><span class="tot-val">'+r.total+'%</span>'+(pt.total!=null? sInd(r.total, pt.total):'')+'</td></tr>';
     }).join('') || '<tr><td colspan="7" class="small">No scorecard for this week.</td></tr>';
     var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
     return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
