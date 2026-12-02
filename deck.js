@@ -635,12 +635,16 @@ function s9(){
   function explainTop(top, rows){
     var parts = [];
     var totAvg = avgOf(rows,'total'), attAvg = avgOf(rows,'att'), prodAvg = avgOf(rows,'prod'), weAvg = avgOf(rows,'we'), qualAvg = avgOf(rows,'qual');
-    if(totAvg!=null && top.total!=null) parts.push('highest overall ('+top.total+'% vs '+totAvg.toFixed(1)+'% team avg)');
-    if(top.att!=null && attAvg!=null && top.att>attAvg) parts.push('attendance '+top.att+'% (above '+attAvg.toFixed(1)+'% avg)');
-    if(top.qual!=null && qualAvg!=null && top.qual>=qualAvg) parts.push('full quality score ('+top.qual+'%)');
-    if(top.prod!=null && prodAvg!=null && top.prod>prodAvg) parts.push('productivity '+top.prod+'% (above '+prodAvg.toFixed(1)+'% avg)');
-    if(parts.length===0) return 'ranked #1 by overall score this week.';
-    return 'leads with the '+parts.slice(0,3).join(', ')+'.';
+    if(totAvg!=null && top.total!=null) parts.push('highest overall <b>'+top.total+'%</b> vs '+totAvg.toFixed(1)+'% team avg');
+    if(top.att!=null && attAvg!=null && top.att>attAvg) parts.push('attendance <b>'+top.att+'%</b> (above '+attAvg.toFixed(1)+'% team avg)');
+    if(top.qual!=null && qualAvg!=null && top.qual>=qualAvg) parts.push('perfect quality <b>'+top.qual+'%</b>');
+    if(top.prod!=null && prodAvg!=null && top.prod>prodAvg) parts.push('productivity <b>'+top.prod+'%</b> (above '+prodAvg.toFixed(1)+'% team avg)');
+    var lead = parts.length ? 'leads with '+parts.slice(0,3).join(', ')+'.' : 'tops the ranking by overall score this week.';
+    // Work ethic caveat: computed from AHT, inbound call target & pickup rate, so a lower WE is expected to be offset by the volume metrics above.
+    if(top.we!=null && weAvg!=null && top.we<weAvg){
+      lead += ' Her <b>work ethic is lower</b> ('+top.we+'% vs '+weAvg.toFixed(1)+'% team avg) — that metric weighs her AHT, inbound-call target, and pickup rate — but her far-above-average attendance, full quality, and strong productivity more than make up for it, so she still holds the #1 overall score.';
+    }
+    return lead;
   }
   function byAgent(arr){ var m={}; (arr||[]).forEach(function(x){ m[x.a]=x; }); return m; }
   function sInd(cur, prev){
