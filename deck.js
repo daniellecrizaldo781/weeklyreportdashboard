@@ -557,6 +557,7 @@ function s7(){
     var dCls = d>0 ? (goodUp?'up':'down') : (goodUp?'down':'up');
     return '<span class="ind '+dCls+'">'+(d>0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</span>';
   }
+
   function wkBlock(w){
     var t = w.team||{};
     var cs = t.callStats||[];
@@ -629,6 +630,18 @@ function s8(){
 
 /* ================= SLIDE 9 — Scorecard Record (2-week) ================= */
 function s9(){
+  // Builds a readable reason why the top CSR leads, comparing their components vs the team average.
+  function avgOf(arr,k){ var vals=[]; (arr||[]).forEach(function(x){ if(x[k]!=null && !isNaN(x[k])) vals.push(x[k]); }); return vals.length? vals.reduce(function(a,b){return a+b;},0)/vals.length : null; }
+  function explainTop(top, rows){
+    var parts = [];
+    var totAvg = avgOf(rows,'total'), attAvg = avgOf(rows,'att'), prodAvg = avgOf(rows,'prod'), weAvg = avgOf(rows,'we'), qualAvg = avgOf(rows,'qual');
+    if(totAvg!=null && top.total!=null) parts.push('highest overall ('+top.total+'% vs '+totAvg.toFixed(1)+'% team avg)');
+    if(top.att!=null && attAvg!=null && top.att>attAvg) parts.push('attendance '+top.att+'% (above '+attAvg.toFixed(1)+'% avg)');
+    if(top.qual!=null && qualAvg!=null && top.qual>=qualAvg) parts.push('full quality score ('+top.qual+'%)');
+    if(top.prod!=null && prodAvg!=null && top.prod>prodAvg) parts.push('productivity '+top.prod+'% (above '+prodAvg.toFixed(1)+'% avg)');
+    if(parts.length===0) return 'ranked #1 by overall score this week.';
+    return 'leads with the '+parts.slice(0,3).join(', ')+'.';
+  }
   function byAgent(arr){ var m={}; (arr||[]).forEach(function(x){ m[x.a]=x; }); return m; }
   function sInd(cur, prev){
     if(cur==null||prev==null) return '';
@@ -657,8 +670,10 @@ function s9(){
         '<td class="td-total"><span class="tot-val">'+r.total+'%</span>'+(pt.total!=null? sInd(r.total, pt.total):'')+'</td></tr>';
     }).join('') || '<tr><td colspan="7" class="small">No scorecard for this week.</td></tr>';
     var curCls = (w===weeks[sel]) ? ' wk-cur' : '';
+    var topNote = (w===weeks[sel] && top) ? '<div class="top-csr-note"><b>🏆 Why '+esc(top.a)+' is Top CSR:</b> '+explainTop(top, rows)+'</div>' : '';
     return '<div class="wkblock'+curCls+'"><div class="wklabel"><span class="wkdot '+(w===weeks[cur().prev]?'wkprev':'wkcur')+'"></span><b>'+esc(w.label)+'</b></div>'+
       krow+'<div class="scrollbox"><table><thead>'+tr+'</thead><tbody>'+tb+'</tbody></table>'+
+      topNote+
       '<div class="small">▲/▼ on TOTAL = change vs '+((w.prev&&weeks[w.prev])?weeks[w.prev].label:'prev')+'. Scores not capped.</div></div></div>';
   }
   var curW = cur(), prevW = prevWeek();
